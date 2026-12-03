@@ -1,5 +1,5 @@
 [project]
-name = "ai-dev-kit"
+name = "ai-tool-kit"
 version = "0.1.0"
 description = "Validation tooling for the portable development kit"
 requires-python = ">=3.11"

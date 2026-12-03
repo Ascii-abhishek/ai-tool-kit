@@ -1,4 +1,4 @@
-# ai-dev-kit project instructions
+# ai-tool-kit project instructions
 
 ## Commands
 

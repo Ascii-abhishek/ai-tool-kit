@@ -1,5 +1,6 @@
 /.venv/
 /.ai/handoffs/
+/.ai/reviews/
 /.env
 /.env.*
 !/.env.example
