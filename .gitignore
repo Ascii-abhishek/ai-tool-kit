@@ -1,0 +1,6 @@
+/.venv/
+/.ai/handoffs/
+/.env
+/.env.*
+!/.env.example
+__pycache__/

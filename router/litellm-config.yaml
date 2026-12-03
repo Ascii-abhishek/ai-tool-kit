@@ -1,0 +1,65 @@
+# Use a pinned LiteLLM release with budget reservation and fail-closed checks.
+# Set KIT_{REASONING,CODING,FAST}_MODEL to priced, provider-prefixed IDs.
+# <TODO: choose three cloud models and supply their provider-native API keys>
+# OpenRouter example format: openrouter/<publisher>/<model>.
+# Set KIT_LOCAL_MODEL=ollama_chat/<installed-tag> and KIT_LOCAL_URL to the
+# Ollama origin (normally http://127.0.0.1:11434). For vLLM use
+# hosted_vllm/<served-name> and the server's /v1 base URL.
+# Zero local prices assume an unmetered endpoint. Set its actual API tariff
+# before enabling a metered service. Approve both destinations for project data.
+model_list:
+  - model_name: tier-reasoning
+    litellm_params:
+      model: os.environ/KIT_REASONING_MODEL
+    model_info:
+      max_input_tokens: 16384
+  - model_name: tier-coding
+    litellm_params:
+      model: os.environ/KIT_CODING_MODEL
+    model_info:
+      max_input_tokens: 16384
+  - model_name: tier-fast
+    litellm_params:
+      model: os.environ/KIT_FAST_MODEL
+    model_info:
+      max_input_tokens: 16384
+  - model_name: local-fallback
+    litellm_params:
+      model: os.environ/KIT_LOCAL_MODEL
+      api_base: os.environ/KIT_LOCAL_URL
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+    model_info:
+      max_input_tokens: 16384
+
+router_settings:
+  enable_pre_call_checks: true
+  num_retries: 0
+  max_fallbacks: 1
+  fallbacks:
+    - tier-reasoning: [local-fallback]
+    - tier-coding: [local-fallback]
+    - tier-fast: [local-fallback]
+  default_litellm_params:
+    max_tokens: 2048  # Default output allowance. A client can override it.
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
+  fail_closed_budget_enforcement: true
+
+litellm_settings:
+  block_requests_for_models_without_pricing: true
+  max_budget: 5.00  # USD across the proxy. <TODO: choose the daily allowance>
+  budget_duration: 1d
+  upperbound_key_generate_params:
+    max_budget: 0.25
+    budget_duration: 1m
+
+# Use a scoped virtual key. For priced text chat, budget reservation checks
+# each request against the key's remaining $0.25/minute before forwarding.
+# The master key is for administration. PostgreSQL must be available.
+# For strict billing bounds, send an explicit output limit, constrain all
+# chargeable options, and reserve worst-case cost as in docs/headless-pipeline.md.
+# Budget semantics: https://docs.litellm.ai/docs/proxy/users
+# https://docs.litellm.ai/docs/proxy/reliability

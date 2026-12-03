@@ -1,0 +1,14 @@
+# Replace every command. Use printf with a reason for a genuinely inapplicable stage.
+VERIFY_SETUP = <TODO: install locked dependencies or check the environment>
+VERIFY_LINT = <TODO: lint and check formatting>
+VERIFY_TYPECHECK = <TODO: check types>
+VERIFY_TEST = <TODO: run the zero-interaction test suite>
+VERIFY_BUILD = <TODO: build or smoke-test the intended artifact>
+
+.PHONY: verify
+verify:
+	$(VERIFY_SETUP)
+	$(VERIFY_LINT)
+	$(VERIFY_TYPECHECK)
+	$(VERIFY_TEST)
+	$(VERIFY_BUILD)
